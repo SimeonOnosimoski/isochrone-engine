@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #08080a;
+  color: #f4f4f5;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.35);
+}
+
+/* MapLibre controls tuned for the dark UI. */
+.maplibregl-ctrl-attrib {
+  background: rgba(9, 9, 11, 0.82) !important;
+  color: #a1a1aa;
+  font-size: 10px;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #a1a1aa;
+}
+
+.maplibregl-ctrl-group {
+  background: rgba(24, 24, 27, 0.92) !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.maplibregl-ctrl-group button:not(:disabled):hover {
+  background-color: rgba(52, 211, 153, 0.12);
+}
+
+.maplibregl-canvas:focus {
+  outline: none;
+}
