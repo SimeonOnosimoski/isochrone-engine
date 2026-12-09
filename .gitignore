@@ -35,6 +35,8 @@ __pycache__/
 .next/
 dist/
 build/
+coverage/
+.cache/
 *.tsbuildinfo
 
 # Secrets & Local State

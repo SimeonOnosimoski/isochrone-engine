@@ -25,8 +25,8 @@ npm test           # Vitest (engine tests, synthetic grid graph)
 
 | File | Role |
 | --- | --- |
-| `overpass.ts` | Radius derivation (capped at 15 km), Overpass QL builder, mirror fallback (`overpass-api.de` → `maps.mail.ru` → `kumi`), one retry pass, 2×2 tiling when every mirror refuses the full bbox, IndexedDB-backed bbox cache |
-| `cache.ts` | IndexedDB store keyed by bbox rounded to 2 decimal places |
+| `overpass.ts` | Radius derivation (capped at 15 km), Overpass QL builder, mirror fallback (`overpass-api.de` → `maps.mail.ru` → `kumi`), one retry pass, 2×2 tiling when every mirror refuses the full bbox, IndexedDB-backed mode-aware bbox cache |
+| `cache.ts` | IndexedDB store keyed by travel mode + quantised bbox (2 decimal places) |
 | `profiles.ts` | `walk` / `bike` / `drive` speed tables, surface penalties, access + one-way rules |
 | `graph.ts` | OSM ways → compact CSR adjacency list (`offsets`/`targets`/`seconds`), nearest-node snapping |
 | `heap.ts` | Allocation-light binary min-heap (lazy deletion) |
@@ -42,7 +42,8 @@ npm test           # Vitest (engine tests, synthetic grid graph)
 
 1. **Radius.** `averageSpeedKmh × minutes × 1.2`, clamped to `[300 m, 15 km]`.
 2. **Bounding box.** Expanded outward and quantised to 2 decimals (~1.1 km grid), so
-   repeated clicks in the same city hit the same cache entry and skip Overpass.
+   repeated clicks in the same city and travel mode hit the same cache entry and
+   skip Overpass.
 3. **Ingestion.** Overpass QL restricts `highway` classes to the ones the profile can
    use; nodes referenced by those ways come back in the same payload.
 4. **Weights.** `seconds = haversine(a, b) / (kmh / 3.6)`.

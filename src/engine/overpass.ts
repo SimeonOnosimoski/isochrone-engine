@@ -350,7 +350,7 @@ export interface LoadOsmResult {
 /**
  * Resolve the OSM extract for a request:
  * 1. derive and quantise the bbox (2 decimal places),
- * 2. serve from IndexedDB when the same cell was fetched before,
+ * 2. serve from IndexedDB when the same mode/cell was fetched before,
  * 3. otherwise hit Overpass (with mirror fallback) and store the result.
  */
 export async function loadOsmData(options: LoadOsmOptions): Promise<LoadOsmResult> {
@@ -362,7 +362,8 @@ export async function loadOsmData(options: LoadOsmOptions): Promise<LoadOsmResul
 
   const radiusM = radiusForRequest(mode, maxMinutes)
   const bbox = quantizeBBox(bboxForRadius({ lat, lon }, radiusM))
-  const key = bboxKey(bbox)
+  // Overpass queries filter by mode-specific highway classes, so cache keys include the mode.
+  const key = `${mode}:${bboxKey(bbox)}`
 
   onProgress?.('Checking IndexedDB cache')
   if (useCache) {

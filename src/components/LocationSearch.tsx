@@ -157,8 +157,19 @@ export function LocationSearch({ biasLat, biasLon, onSelect }: LocationSearchPro
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const blurTimer = useRef<number | null>(null)
+  const skipNextSearchRef = useRef(false)
+  const biasRef = useRef({ lat: biasLat, lon: biasLon })
 
   useEffect(() => {
+    biasRef.current = { lat: biasLat, lon: biasLon }
+  }, [biasLat, biasLon])
+
+  useEffect(() => {
+    if (skipNextSearchRef.current) {
+      skipNextSearchRef.current = false
+      return
+    }
+
     const trimmed = query.trim()
     if (trimmed.length < MIN_QUERY_LENGTH) return
 
@@ -168,9 +179,10 @@ export function LocationSearch({ biasLat, biasLon, onSelect }: LocationSearchPro
       setError(null)
 
       try {
+        const { lat, lon } = biasRef.current
         let parsed: SearchResult[]
         try {
-          parsed = await searchPhoton(trimmed, biasLat, biasLon, controller.signal)
+          parsed = await searchPhoton(trimmed, lat, lon, controller.signal)
         } catch (photonError) {
           if (controller.signal.aborted) return
           parsed = await searchNominatim(trimmed, controller.signal)
@@ -193,7 +205,7 @@ export function LocationSearch({ biasLat, biasLon, onSelect }: LocationSearchPro
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [query, biasLat, biasLon])
+  }, [query])
 
   useEffect(() => {
     return () => {
@@ -209,6 +221,7 @@ export function LocationSearch({ biasLat, biasLon, onSelect }: LocationSearchPro
   const visibleLoading = searchable && loading
 
   const choose = (result: SearchResult) => {
+    skipNextSearchRef.current = true
     setQuery(result.name)
     setResults([])
     setOpen(false)
