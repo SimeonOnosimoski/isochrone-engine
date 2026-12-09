@@ -199,7 +199,6 @@ async function requestMirror(
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'isochrone-engine/0.1 (isochrone demo)',
       },
       body: `data=${encodeURIComponent(query)}`,
       signal: controller.signal,

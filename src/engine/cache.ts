@@ -4,6 +4,13 @@ const DB_NAME = 'isochrone-engine'
 const DB_VERSION = 1
 const STORE = 'osm-bbox-cache'
 
+/**
+ * Extracts are evicted after this long. OSM edits are slow enough that a week of
+ * staleness is invisible in practice, and without a cap the store grows by one
+ * full extract per mode/bbox cell until the origin quota is exhausted.
+ */
+const TTL_MS = 7 * 24 * 60 * 60 * 1000
+
 export interface CachedBBox {
   key: string
   data: OsmData
@@ -55,7 +62,15 @@ export async function readCachedBBox(key: string): Promise<OsmData | null> {
       const request = tx.objectStore(STORE).get(key)
       request.onsuccess = () => {
         const entry = request.result as CachedBBox | undefined
-        resolve(entry?.data ?? null)
+        if (!entry) {
+          resolve(null)
+          return
+        }
+        if (Date.now() - entry.storedAt > TTL_MS) {
+          resolve(null)
+          return
+        }
+        resolve(entry.data)
       }
       request.onerror = () => resolve(null)
       tx.onabort = () => resolve(null)
@@ -73,30 +88,24 @@ export async function writeCachedBBox(key: string, data: OsmData): Promise<void>
   try {
     await new Promise<void>((resolve) => {
       const tx = db.transaction(STORE, 'readwrite')
+      const store = tx.objectStore(STORE)
       const entry: CachedBBox = { key, data, storedAt: Date.now() }
-      tx.objectStore(STORE).put(entry)
+      store.put(entry)
+
+      const cutoff = Date.now() - TTL_MS
+      const cursorRequest = store.openCursor()
+      cursorRequest.onsuccess = () => {
+        const cursor = cursorRequest.result
+        if (!cursor) return
+        if ((cursor.value as CachedBBox).storedAt < cutoff) cursor.delete()
+        cursor.continue()
+      }
+
       tx.oncomplete = () => resolve()
       tx.onerror = () => resolve()
       tx.onabort = () => resolve()
     })
   } catch {
     // A full or blocked IndexedDB must never break routing.
-  }
-}
-
-/** Number of cached bboxes (handy for the UI / diagnostics). */
-export async function cachedBBoxCount(): Promise<number> {
-  const db = await openDb()
-  if (!db) return 0
-
-  try {
-    return await new Promise<number>((resolve) => {
-      const tx = db.transaction(STORE, 'readonly')
-      const request = tx.objectStore(STORE).count()
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => resolve(0)
-    })
-  } catch {
-    return 0
   }
 }

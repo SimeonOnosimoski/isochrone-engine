@@ -432,8 +432,7 @@ function extractRings(grid: Grid, level: number): XY[][] {
 
         // Connective case: the diagonal pair is joined, so the two *outside*
         // corners are cut off. Otherwise both inside corners are cut off.
-        const diagonalIsInside =
-          mask === 5 ? centerInside : centerInside
+        const diagonalIsInside = centerInside
         if (mask === 5) {
           segments.push(
             ...(diagonalIsInside

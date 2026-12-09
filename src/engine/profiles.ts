@@ -197,7 +197,7 @@ export function allowedHighways(profile: ModeProfile): HighwayClass[] {
 export function normalizeHighway(value: string | undefined): HighwayClass | null {
   if (!value) return null
   const normalized = value.trim().toLowerCase()
-  return normalized in MODE_PROFILES.walk.highwaySpeeds
+  return Object.hasOwn(MODE_PROFILES.walk.highwaySpeeds, normalized)
     ? (normalized as HighwayClass)
     : null
 }

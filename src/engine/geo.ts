@@ -74,13 +74,6 @@ export function bboxKey(bbox: BBox, decimals = BBOX_DECIMALS): string {
     .join(',')
 }
 
-export function bboxCenter(bbox: BBox): LatLon {
-  return {
-    lat: (bbox.south + bbox.north) / 2,
-    lon: (bbox.west + bbox.east) / 2,
-  }
-}
-
 /** Round to a fixed number of decimals (shared by GeoJSON writers). */
 export function roundTo(value: number, decimals: number): number {
   const factor = 10 ** decimals
